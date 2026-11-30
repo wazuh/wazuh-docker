@@ -20,7 +20,7 @@
 
 | Issue | Comment |
 | - | - |
-| [#<N>](https://github.com/wazuh/wazuh-docker/issues/<N>) | Raise the default heap of every Wazuh indexer node in the single-node and multi-node stacks from 1 GB to 2 GB, set from `INDEXER_HEAP_SIZE`, and align the documented RAM minimums (8 GB single-node, 16 GB multi-node) |
+| [#2850](https://github.com/wazuh/wazuh-docker/issues/2850) | Raise the default heap of every Wazuh indexer node in the single-node and multi-node stacks from 1 GB to 2 GB, set from `INDEXER_HEAP_SIZE`, and align the documented RAM minimums (8 GB single-node, 16 GB multi-node) |
 | [#2834](https://github.com/wazuh/wazuh-docker/issues/2834) | Move the migration from 4.x out of `upgrade.md` to its own page, `migration.md`, so the upgrade page covers only upgrades between 5.x releases |
 | [#2828](https://github.com/wazuh/wazuh-docker/issues/2828) | Stop mounting and copying the manager's indexer client certificate (`<node>.pem`), which the manager no longer configures, following wazuh/wazuh#41513 |
 | [#2829](https://github.com/wazuh/wazuh-docker/pull/2829) | Describe the 5.0.0 product in the docs and the image comments without the pre-release chronology: remove the upgrade from 5.0.0 RC 1 and the `wazuh-wui` pre-release note, and compare with 4.x where it applies |
