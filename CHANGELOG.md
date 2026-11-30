@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- None
+- Increase the Filebeat package revision to 3 ([#PR](https://github.com/wazuh/wazuh-docker/pull/PR))
 
 ### Fixed
 
