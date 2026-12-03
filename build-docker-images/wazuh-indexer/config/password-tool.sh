@@ -10,7 +10,9 @@ set -o pipefail
 
 OPENSEARCH_HOME="${OPENSEARCH_HOME:-/usr/share/wazuh-indexer}"
 OPENSEARCH_PATH_CONF="${OPENSEARCH_PATH_CONF:-${OPENSEARCH_HOME}/config}"
-HASH_TOOL="${OPENSEARCH_HOME}/plugins/opensearch-security/tools/hash.sh"
+SECURITY_PLUGIN_DIR="${OPENSEARCH_HOME}/plugins/wazuh-indexer-security"
+[ -d "${SECURITY_PLUGIN_DIR}" ] || SECURITY_PLUGIN_DIR="${OPENSEARCH_HOME}/plugins/opensearch-security"
+HASH_TOOL="${SECURITY_PLUGIN_DIR}/tools/hash.sh"
 
 USERS=(admin kibanaserver wazuh-manager)
 
