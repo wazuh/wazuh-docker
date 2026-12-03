@@ -14,6 +14,8 @@ export OPENSEARCH_PATH_CONF=$OPENSEARCH_HOME/config
 export CONFIG_FILE=${OPENSEARCH_PATH_CONF}/opensearch.yml
 export PATH=$OPENSEARCH_HOME/bin:$PATH
 SERVICE_USER=wazuh-indexer
+SECURITY_CONFIG_DIR=$OPENSEARCH_PATH_CONF/wazuh-indexer-security
+[ -d "$SECURITY_CONFIG_DIR" ] || SECURITY_CONFIG_DIR=$OPENSEARCH_PATH_CONF/opensearch-security
 
 # Replaces the list under a top-level opensearch.yml key with the given
 # semicolon-separated DNs.
@@ -82,7 +84,7 @@ if [ "$(id -u)" = "0" ]; then
     # while the marker says resolution is done, and a cluster that has not
     # initialized its security index yet would load them: resolve again.
     if [ -f /var/lib/wazuh-indexer/.initialized ] && \
-       grep -qE 'hash: "\$\{WAZUH_INDEXER_[A-Z]+_PASSWORD\}"' "$OPENSEARCH_PATH_CONF/opensearch-security/internal_users.yml"; then
+       grep -qE 'hash: "\$\{WAZUH_INDEXER_[A-Z]+_PASSWORD\}"' "$SECURITY_CONFIG_DIR/internal_users.yml"; then
         rm -f /var/lib/wazuh-indexer/.initialized
     fi
 
@@ -104,6 +106,12 @@ if [ "$(id -u)" = "0" ]; then
         fi
     fi
 
+    # opensearch.yml is root's, as the package installs it: the DN lists are
+    # written here, before the indexer drops to SERVICE_USER, and before the
+    # resolver creates the keystore, which refuses an empty admin_dn. Only one
+    # node mounts admin.pem, so the resolver cannot fill it on the others.
+    configureOpensearch
+
     if ! "$OPENSEARCH_HOME/bin/resolve-credentials.sh" --prestart; then
         echo "credentials: the indexer cannot start until the problems above are solved;" >&2
         echo "credentials: passwords go in config/credentials/indexer.env," >&2
@@ -113,10 +121,6 @@ if [ "$(id -u)" = "0" ]; then
     fi
     unset WAZUH_INDEXER_ADMIN_PASSWORD WAZUH_INDEXER_KIBANASERVER_PASSWORD \
           WAZUH_INDEXER_MANAGER_PASSWORD DASHBOARD_PASSWORD
-
-    # opensearch.yml is root's, as the package installs it: the DN lists are
-    # written here, before the indexer drops to SERVICE_USER.
-    configureOpensearch
 
     export WAZUH_ENTRYPOINT_DROPPED=1
     exec setpriv --reuid="$SERVICE_USER" --regid="$SERVICE_USER" --init-groups "$0" "$@"

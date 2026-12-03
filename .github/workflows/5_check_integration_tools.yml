@@ -416,7 +416,7 @@ jobs:
           python3 wazuh-automation/deployability/modules/allocation/main.py \
             --action create \
             --provider aws \
-            --size large \
+            --size ${{ matrix.deployment_type == 'multi-node' && 'xlarge' || 'large' }} \
             --composite-name ubuntu-24-amd64 \
             --working-dir ${{ env.ALLOCATOR_PATH }} \
             --track-output ${{ env.ALLOCATOR_PATH }}/track.yml \
@@ -631,8 +631,12 @@ jobs:
             echo '=== docker compose ps ==='
             sudo docker compose ps
             echo ''
-            echo '=== wazuh.indexer logs ==='
-            sudo docker compose logs wazuh.indexer 2>&1
+            for service in \$(sudo docker compose config --services | grep indexer); do
+              echo ''
+              echo \"=== \$service ===\"
+              sudo docker inspect --format 'restarts={{.RestartCount}} exit={{.State.ExitCode}} oom_killed={{.State.OOMKilled}}' \$(sudo docker compose ps -aq \$service)
+              sudo docker compose logs \$service 2>&1
+            done
           " || true
 
       - name: Wait for containers healthy

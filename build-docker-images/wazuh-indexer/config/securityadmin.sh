@@ -25,7 +25,15 @@ CERT=${CERT:-${OPENSEARCH_PATH_CONF}/certs/admin.pem}
 KEY=${KEY:-${OPENSEARCH_PATH_CONF}/certs/admin-key.pem}
 HOST=${HOST:-localhost}
 PORT=${PORT:-9200}
-SECURITY_CONFIG_DIR=${SECURITY_CONFIG_DIR:-${OPENSEARCH_PATH_CONF}/opensearch-security}
+# The security plugin and its configuration directory are named
+# wazuh-indexer-security in packages built from the Wazuh fork,
+# opensearch-security before.
+SECURITY_PLUGIN_DIR=${OPENSEARCH_HOME}/plugins/wazuh-indexer-security
+[ -d "${SECURITY_PLUGIN_DIR}" ] || SECURITY_PLUGIN_DIR=${OPENSEARCH_HOME}/plugins/opensearch-security
+if [ -z "${SECURITY_CONFIG_DIR}" ]; then
+    SECURITY_CONFIG_DIR=${OPENSEARCH_PATH_CONF}/wazuh-indexer-security
+    [ -d "${SECURITY_CONFIG_DIR}" ] || SECURITY_CONFIG_DIR=${OPENSEARCH_PATH_CONF}/opensearch-security
+fi
 WAIT_SECONDS=${WAIT_SECONDS:-120}
 
 for file in "${CACERT}" "${CERT}" "${KEY}"; do
@@ -58,7 +66,7 @@ fi
 
 OPENSEARCH_JAVA_HOME=${OPENSEARCH_JAVA_HOME:-${OPENSEARCH_HOME}/jdk} \
 OPENSEARCH_PATH_CONF=${OPENSEARCH_PATH_CONF} \
-bash "${OPENSEARCH_HOME}/plugins/opensearch-security/tools/securityadmin.sh" \
+bash "${SECURITY_PLUGIN_DIR}/tools/securityadmin.sh" \
     "${args[@]}" \
     -icl -nhnv \
     -h "${HOST}" -p "${PORT}" \
