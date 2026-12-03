@@ -1,9 +1,18 @@
-# Wazuh App Copyright (C) 2017, Wazuh Inc. (License GPLv2)
+# Wazuh App Copyright (C) Wazuh Inc. (License GPLv2)
 services:
   wazuh.agent:
-    image: wazuh/wazuh-agent:4.14.13
+    image: wazuh/wazuh-agent:5.0.0
     restart: always
+    healthcheck:
+      test: [ "CMD", "/var/ossec/bin/wazuh-control", "status" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     environment:
-      - WAZUH_MANAGER_SERVER=<WAZUH_MANAGER_IP>
+      - WAZUH_ENROLLMENT_TOKEN=<TOKEN MINTED BY THE MANAGER>
+      #- WAZUH_AGENT_NAME=<WAZUH_AGENT_NAME>
     volumes:
-      - ./config/wazuh-agent-conf:/wazuh-config-mount/etc/ossec.conf
+      - wazuh_agent_etc:/var/ossec/etc
+volumes:
+  wazuh_agent_etc:

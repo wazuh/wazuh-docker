@@ -30,7 +30,7 @@ on:
 
 jobs:
   bump:
-    name: Repository bumper
+    name: Repository bumper 4.x
     runs-on: ubuntu-24.04
     permissions:
       contents: write
