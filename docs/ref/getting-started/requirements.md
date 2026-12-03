@@ -12,8 +12,8 @@ These are general recommendations. Actual needs may vary based on the number of 
     * **Minimum**: 2 CPU cores.
     * **Recommended**: 4 CPU cores or more, especially for production environments or deployments with a significant number of agents.
 * **RAM**:
-    * **Minimum (Single-Node Test/Small Environment)**: 4 GB RAM. This is a tight minimum; 6 GB is safer.
-        * Wazuh Indexer (OpenSearch): Typically requires at least 1 GB RAM allocated to its JVM heap.
+    * **Minimum**: 8 GB RAM for the single-node stack, 16 GB for the multi-node stack.
+        * Wazuh Indexer (OpenSearch): each node runs with a 2 GB JVM heap by default (`INDEXER_HEAP_SIZE`, see [Environment variables](../configuration/environment-variables.md)). A 1 GB heap makes the indexer reject the manager's content requests with `429`.
         * Wazuh Manager: Resource usage depends on the number of agents.
         * Wazuh Dashboard (OpenSearch Dashboards): Also consumes memory.
     * **Recommended (Production/Multiple Agents)**: 8 GB RAM or more.

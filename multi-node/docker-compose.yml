@@ -106,7 +106,7 @@ services:
       - source: indexer_credentials
         target: wazuh-credentials
     environment:
-      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - OPENSEARCH_JAVA_OPTS=-Xms${INDEXER_HEAP_SIZE:-2g} -Xmx${INDEXER_HEAP_SIZE:-2g}
       - bootstrap.memory_lock=true
       - network.host=0.0.0.0
       - network.publish_host=wazuh1.indexer
@@ -150,7 +150,7 @@ services:
       - source: indexer_credentials
         target: wazuh-credentials
     environment:
-      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - OPENSEARCH_JAVA_OPTS=-Xms${INDEXER_HEAP_SIZE:-2g} -Xmx${INDEXER_HEAP_SIZE:-2g}
       - bootstrap.memory_lock=true
       - network.host=0.0.0.0
       - network.publish_host=wazuh2.indexer
@@ -192,7 +192,7 @@ services:
       - source: indexer_credentials
         target: wazuh-credentials
     environment:
-      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - OPENSEARCH_JAVA_OPTS=-Xms${INDEXER_HEAP_SIZE:-2g} -Xmx${INDEXER_HEAP_SIZE:-2g}
       - bootstrap.memory_lock=true
       - network.host=0.0.0.0
       - network.publish_host=wazuh3.indexer
