@@ -33,7 +33,12 @@ sed -i 's/-Djava.security.policy=file:\/\/\/etc\/wazuh-indexer\/opensearch-perfo
 # one of them, and readall and snapshotrestore are among the most privileged
 # accounts in the file. See docs/ref/credentials.md.
 
-INTERNAL_USERS=${CONFIG_DIR}/opensearch-security/internal_users.yml
+# The security plugin's configuration directory is named after the plugin:
+# wazuh-indexer-security in packages built from the Wazuh fork,
+# opensearch-security before.
+SECURITY_CONFIG_DIR=${CONFIG_DIR}/wazuh-indexer-security
+[ -d "${SECURITY_CONFIG_DIR}" ] || SECURITY_CONFIG_DIR=${CONFIG_DIR}/opensearch-security
+INTERNAL_USERS=${SECURITY_CONFIG_DIR}/internal_users.yml
 DEMO_USERS="anomalyadmin kibanaro logstash readall snapshotrestore"
 
 if [ ! -f "${INTERNAL_USERS}" ]; then
