@@ -106,7 +106,8 @@ RUN case "${TARGETARCH}" in \
         arm64) tini_sha256="${TINI_SHA256_ARM64}" ;; \
         *) echo "ERROR: No tini checksum for architecture '${TARGETARCH}'"; exit 1 ;; \
     esac && \
-    curl --fail --silent -L \
+    curl --fail --silent --show-error -L \
+    --retry 5 --retry-delay 5 --retry-all-errors \
     https://github.com/krallin/tini/releases/download/${TINI_VERSION}/tini-static-${TARGETARCH} \
     -o /usr/local/bin/tini && \
     { echo "${tini_sha256}  /usr/local/bin/tini" | sha256sum -c - || \

@@ -56,7 +56,7 @@ secrets:
   - source: indexer_credentials
     target: wazuh-credentials
 environment:
-  - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+  - OPENSEARCH_JAVA_OPTS=-Xms${INDEXER_HEAP_SIZE:-2g} -Xmx${INDEXER_HEAP_SIZE:-2g}
   - NODES_DN=CN=wazuh.indexer,OU=Wazuh,O=Wazuh,L=California,C=US
 ```
 
@@ -66,7 +66,7 @@ environment:
 - `NODES_DN`: semicolon-separated distinguished names of the indexer nodes' certificates, written to `plugins.security.nodes_dn` together with the DN of the node's own mounted certificate. The node rejects cluster members whose certificate is not listed.
 - `ADMIN_DN`: distinguished name of the admin certificate, written to `plugins.security.authcz.admin_dn`. By default it is read from the mounted `certs/admin.pem`; a node that does not mount it falls back to `CN=admin,OU=Wazuh,O=Wazuh,L=California,C=US`. `securityadmin.sh` and `password-tool.sh` need it.
 - Certificate tools do not agree on the order of the attributes in a subject, and the indexer compares these DNs as strings. Both lists are therefore written with each DN in both orders, so certificates issued with either order are accepted.
-- `OPENSEARCH_JAVA_OPTS`: Sets JVM heap size and other Java options.
+- `OPENSEARCH_JAVA_OPTS`: Sets JVM heap size and other Java options. The Compose files set the heap of every indexer node from `INDEXER_HEAP_SIZE` (default `2g`), so it can be changed without editing the file: `INDEXER_HEAP_SIZE=4g docker compose up -d`. Keep the heap of all the nodes under half of the host memory, since the managers and the dashboard run on the same host.
 
 ---
 
@@ -276,7 +276,7 @@ there is no manager version this password would still work against.
 ```yaml
 environment:
   - discovery.seed_hosts=wazuh.indexer
-  - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+  - OPENSEARCH_JAVA_OPTS=-Xms${INDEXER_HEAP_SIZE:-2g} -Xmx${INDEXER_HEAP_SIZE:-2g}
 ```
 
 **Wazuh dashboard.** Only the settings below are read from the environment. On every start the container writes to `opensearch_dashboards.yml` the settings whose variable is set, and leaves the rest of the file as it is, so a value in a mounted `opensearch_dashboards.yml` is kept unless its variable is set. The defaults in brackets are the values of the file the image ships. `OPENSEARCH_SSL_VERIFICATION_MODE` is the exception: it is written on every start, `full` when it is not set (see [Dashboard verification of the indexer](../security.md#dashboard-verification-of-the-indexer)). Any other variable is ignored.
