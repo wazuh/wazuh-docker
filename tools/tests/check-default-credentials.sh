@@ -195,8 +195,14 @@ image=$(service_images | awk -F'\t' -v s="${INDEXER_SERVICE}" '$1 == s {print $2
 if [ -z "${image}" ]; then
   fail "could not read the indexer image name from ${COMPOSE_FILE}"
 else
-  users_file=$(docker run --rm --entrypoint cat "${image}" \
-    /usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml 2>/dev/null)
+  # wazuh-indexer-security in images built from the Wazuh security plugin
+  # fork, opensearch-security before.
+  users_file=""
+  for security_dir in wazuh-indexer-security opensearch-security; do
+    users_file=$(docker run --rm --entrypoint cat "${image}" \
+      "/usr/share/wazuh-indexer/config/${security_dir}/internal_users.yml" 2>/dev/null)
+    [ -n "${users_file}" ] && break
+  done
 
   if [ -z "${users_file}" ]; then
     fail "could not read internal_users.yml from ${image}"
