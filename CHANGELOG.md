@@ -20,6 +20,7 @@
 
 | Issue | Comment |
 | - | - |
+| [#2511](https://github.com/wazuh/wazuh-docker/issues/2511) | Link to the versioned Docker deployment guides from the README |
 
 ## Prior versions
 
