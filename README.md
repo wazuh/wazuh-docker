@@ -26,7 +26,9 @@ Official documentation is available at:
 
 [https://documentation.wazuh.com/current/deployment-options/docker/index.html](https://documentation.wazuh.com/current/deployment-options/docker/index.html)
 
-You can also explore internal documentation in the [`docs`](https://github.com/wazuh/wazuh-docker/tree/main/docs) folder of this repository.
+For setup instructions that match this branch, follow the [single-node](docs/ref/getting-started/deployment/single-node.md) or [multi-node](docs/ref/getting-started/deployment/multi-node.md) deployment guide. The `config/` paths referenced by the single-node Compose file are populated by the certificate and credential setup steps before starting the stack.
+
+See the [`docs`](docs/) directory for more information about this version.
 
 ## Get Involved
 
