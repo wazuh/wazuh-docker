@@ -344,8 +344,9 @@ if [[ "$WAZUH_NODE_TYPE" != "worker" ]]; then
     WAZUH_NODE_TYPE="master"
 fi
 
-# Default node name → HOSTNAME if not defined
-WAZUH_NODE_NAME="${WAZUH_NODE_NAME:-$HOSTNAME}"
+# Default node name → HOSTNAME if not defined, with its dots as dashes: the
+# master refuses a worker whose name has anything but letters, digits, _ and -.
+WAZUH_NODE_NAME="${WAZUH_NODE_NAME:-${HOSTNAME//./-}}"
 
 # --------------------------
 # Replace Indexer Hosts

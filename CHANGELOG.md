@@ -21,6 +21,7 @@
 
 | Issue | Comment |
 | - | - |
+| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Name the manager cluster nodes `wazuh-master`, `wazuh-worker` and `wazuh-manager` after their hosts, and default `WAZUH_NODE_NAME` to the hostname with its dots as dashes, since the master refuses a worker name with a dot |
 | [#2857](https://github.com/wazuh/wazuh-docker/issues/2857) | Find the indexer security plugin tools and configuration under `wazuh-indexer-security/`, the name of the Wazuh security plugin fork, falling back to `opensearch-security/`, in the indexer image scripts and `check-default-credentials.sh`, and write the indexer DN lists before the credentials resolver creates the keystore, so the multi-node indexers that do not mount `admin.pem` start without a restart |
 | [#2850](https://github.com/wazuh/wazuh-docker/issues/2850) | Raise the default heap of every Wazuh indexer node in the single-node and multi-node stacks from 1 GB to 2 GB, set from `INDEXER_HEAP_SIZE`, and align the documented RAM minimums (8 GB single-node, 16 GB multi-node) |
 | [#2834](https://github.com/wazuh/wazuh-docker/issues/2834) | Move the migration from 4.x out of `upgrade.md` to its own page, `migration.md`, so the upgrade page covers only upgrades between 5.x releases |
@@ -101,6 +102,10 @@
 
 | Issue | Comment |
 | - | - |
+| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Make the `config/*/certs` directories `0700 root:root` in `certificates-conf.sh --priv`, so the host group with gid 101 cannot read the node private keys |
+| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Pass the Wazuh agent enrollment token as the `wazuh-credentials` Compose secret (`wazuh-agent/agent.env`), so it is not kept in the container settings |
+| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Print password tool commands that read the new password instead of carrying it, so it does not end up in the shell history |
+| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Stage the Wazuh agent enrollment token again on every start until the agent is enrolled, and report the agent container unhealthy while `client.keys` is empty |
 | [#2855](https://github.com/wazuh/wazuh-docker/issues/2855) | Retry the tini download up to 5 times and show the HTTP error when it fails, in the Wazuh manager and Wazuh agent images, so a transient GitHub error no longer stops the image build |
 | [#2796](https://github.com/wazuh/wazuh-docker/issues/2796) | Exit the Wazuh agent container with a non-zero code when the agent fails to start or one of its daemons stops running, for example when the manager refuses the enrollment token, instead of staying `Up` with no agent; add a healthcheck to the agent Compose file |
 | [#2792](https://github.com/wazuh/wazuh-docker/issues/2792) | Point the Wazuh indexer container to the problems reported above it when `resolve-credentials.sh --prestart` fails, passwords or certificates, instead of always to `config/credentials/indexer.env` and `credentials-conf.sh` |
