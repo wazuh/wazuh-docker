@@ -21,7 +21,7 @@
 
 | Issue | Comment |
 | - | - |
-| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Name the manager cluster nodes `wazuh-master`, `wazuh-worker` and `wazuh-manager` after their hosts, and default `WAZUH_NODE_NAME` to the hostname with its dots as dashes, since the master refuses a worker name with a dot |
+| [#2874](https://github.com/wazuh/wazuh-docker/pull/2874) | Name the manager cluster nodes `wazuh-master`, `wazuh-worker` and `wazuh-manager` after their hosts, and default `WAZUH_NODE_NAME` to the hostname with its dots as dashes, since the master refuses a worker name with a dot |
 | [#2857](https://github.com/wazuh/wazuh-docker/issues/2857) | Find the indexer security plugin tools and configuration under `wazuh-indexer-security/`, the name of the Wazuh security plugin fork, falling back to `opensearch-security/`, in the indexer image scripts and `check-default-credentials.sh`, and write the indexer DN lists before the credentials resolver creates the keystore, so the multi-node indexers that do not mount `admin.pem` start without a restart |
 | [#2850](https://github.com/wazuh/wazuh-docker/issues/2850) | Raise the default heap of every Wazuh indexer node in the single-node and multi-node stacks from 1 GB to 2 GB, set from `INDEXER_HEAP_SIZE`, and align the documented RAM minimums (8 GB single-node, 16 GB multi-node) |
 | [#2834](https://github.com/wazuh/wazuh-docker/issues/2834) | Move the migration from 4.x out of `upgrade.md` to its own page, `migration.md`, so the upgrade page covers only upgrades between 5.x releases |
