@@ -1,7 +1,7 @@
 # Wazuh App Copyright (C) Wazuh Inc. (License GPLv2)
 services:
   wazuh.agent:
-    image: wazuh/wazuh-agent:5.0.0-rc3
+    image: wazuh/wazuh-agent:5.0.0
     restart: always
     healthcheck:
       test: [ "CMD", "/var/ossec/bin/wazuh-control", "status" ]
