@@ -31,7 +31,7 @@ services:
         target: wazuh-credentials
     environment:
       - WAZUH_INDEXER_HOSTS=wazuh.indexer:9200
-      - WAZUH_NODE_NAME=manager
+      - WAZUH_NODE_NAME=wazuh-manager
       - WAZUH_CLUSTER_NODES=wazuh.manager
       - WAZUH_CLUSTER_BIND_ADDR=wazuh.manager
     volumes:

@@ -186,11 +186,19 @@ restart the dashboard:
 
 ```text
   kibanaserver:
-    sed -i 's|^WAZUH_INDEXER_KIBANASERVER_PASSWORD=.*|WAZUH_INDEXER_KIBANASERVER_PASSWORD=<new password>|' config/credentials/indexer.env
-    sed -i 's|^WAZUH_INDEXER_KIBANASERVER_PASSWORD=.*|WAZUH_INDEXER_KIBANASERVER_PASSWORD=<new password>|' config/credentials/dashboard.env
-    printf '%s' '<new password>' | docker compose exec -T -e OSD_PATH_CONF=/usr/share/wazuh-dashboard/config wazuh.dashboard /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore add --allow-root -f --stdin opensearch.password
+    printf 'New kibanaserver password: '; stty -echo; IFS= read -r WAZUH_NEW_PASSWORD; stty echo; echo
+    sed -i '/^WAZUH_INDEXER_KIBANASERVER_PASSWORD=/d' config/credentials/indexer.env && printf 'WAZUH_INDEXER_KIBANASERVER_PASSWORD=%s\n' "$WAZUH_NEW_PASSWORD" >> config/credentials/indexer.env
+    sed -i '/^WAZUH_INDEXER_KIBANASERVER_PASSWORD=/d' config/credentials/dashboard.env && printf 'WAZUH_INDEXER_KIBANASERVER_PASSWORD=%s\n' "$WAZUH_NEW_PASSWORD" >> config/credentials/dashboard.env
+    printf '%s' "$WAZUH_NEW_PASSWORD" | docker compose exec -T -e OSD_PATH_CONF=/usr/share/wazuh-dashboard/config wazuh.dashboard /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore add --allow-root -f --stdin opensearch.password
     docker compose restart wazuh.dashboard
+    unset WAZUH_NEW_PASSWORD
 ```
+
+The first line of each block asks for the new password, the one the tool has
+just shown, without echoing it. The other lines take it from
+`WAZUH_NEW_PASSWORD`, so the password is not written to the shell history and
+no command receives it as an argument, which would show it in the process list.
+Run the block in one shell session, from the first line to `unset`.
 
 | Account | Consumer updated by the printed commands |
 | - | - |
@@ -204,11 +212,13 @@ one-off container on the manager's volumes, and start it again:
 
 ```text
   wazuh-manager:
-    sed -i 's|^WAZUH_INDEXER_MANAGER_PASSWORD=.*|WAZUH_INDEXER_MANAGER_PASSWORD=<new password>|' config/credentials/indexer.env
-    sed -i 's|^WAZUH_INDEXER_MANAGER_PASSWORD=.*|WAZUH_INDEXER_MANAGER_PASSWORD=<new password>|' config/credentials/manager.env
+    printf 'New wazuh-manager password: '; stty -echo; IFS= read -r WAZUH_NEW_PASSWORD; stty echo; echo
+    sed -i '/^WAZUH_INDEXER_MANAGER_PASSWORD=/d' config/credentials/indexer.env && printf 'WAZUH_INDEXER_MANAGER_PASSWORD=%s\n' "$WAZUH_NEW_PASSWORD" >> config/credentials/indexer.env
+    sed -i '/^WAZUH_INDEXER_MANAGER_PASSWORD=/d' config/credentials/manager.env && printf 'WAZUH_INDEXER_MANAGER_PASSWORD=%s\n' "$WAZUH_NEW_PASSWORD" >> config/credentials/manager.env
     docker compose stop wazuh.manager
-    printf '%s' '<new password>' | docker compose run --rm -T --no-deps --entrypoint /var/wazuh-manager/bin/wazuh-manager-keystore wazuh.manager -f indexer -k password
+    printf '%s' "$WAZUH_NEW_PASSWORD" | docker compose run --rm -T --no-deps --entrypoint /var/wazuh-manager/bin/wazuh-manager-keystore wazuh.manager -f indexer -k password
     docker compose start wazuh.manager
+    unset WAZUH_NEW_PASSWORD
 ```
 
 The running manager keeps its keystore database open, and a write into it while
@@ -218,7 +228,7 @@ indexer accepts that password until it drops it from its authentication cache,
 and from then on the manager logs `Unauthorized - Check indexer credentials`.
 If the keystore command does not exit with 0, run it again before starting the
 manager. In multi-node, run the three manager lines for `wazuh.master` and then
-for `wazuh.worker`.
+for `wazuh.worker`, before `unset`.
 
 The manager's tool refuses to run before the manager's first start. It would
 otherwise create the Wazuh API user database itself, and the first start would

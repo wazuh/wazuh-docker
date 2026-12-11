@@ -65,25 +65,28 @@ validate_password() {
 # config/credentials/*.env is the operator's record, updated so a deployment
 # started from scratch uses the same passwords.
 print_follow_up() {
-  local user password key files consumer
+  local user key files consumer
   echo "Apply the new passwords to the rest of the deployment, from the directory of"
-  echo "its docker-compose.yml:"
+  echo "its docker-compose.yml."
+  echo "Each block first asks for the account's new password, the one shown above,"
+  echo "so the password does not end up in the shell history or the process list:"
   echo
   for user in "${selected[@]}"; do
-    password=${NEW_PASSWORD[${user}]}
     key=${ENV_KEY[${user}]}
     echo "  ${user}:"
+    printf "    printf 'New %s password: '; stty -echo; IFS= read -r WAZUH_NEW_PASSWORD; stty echo; echo\n" "${user}"
     for files in ${ENV_FILES[${user}]}; do
-      printf "    sed -i 's|^%s=.*|%s=%s|' config/credentials/%s.env\n" "${key}" "${key}" "${password}" "${files}"
+      printf "    sed -i '/^%s=/d' config/credentials/%s.env && printf '%s=%%s\\\\n' \"\$WAZUH_NEW_PASSWORD\" >> config/credentials/%s.env\n" "${key}" "${files}" "${key}" "${files}"
     done
     for consumer in ${CONSUMERS[${user}]}; do
       case "${consumer}" in
         dashboard:*)
-          printf "    printf '%%s' '%s' | docker compose exec -T -e OSD_PATH_CONF=/usr/share/wazuh-dashboard/config wazuh.dashboard /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore add --allow-root -f --stdin %s\n" "${password}" "${consumer#dashboard:}"
+          printf "    printf '%%s' \"\$WAZUH_NEW_PASSWORD\" | docker compose exec -T -e OSD_PATH_CONF=/usr/share/wazuh-dashboard/config wazuh.dashboard /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore add --allow-root -f --stdin %s\n" "${consumer#dashboard:}"
           echo "    docker compose restart wazuh.dashboard"
           ;;
       esac
     done
+    echo "    unset WAZUH_NEW_PASSWORD"
     echo
   done
 }

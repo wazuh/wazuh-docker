@@ -4,15 +4,20 @@ services:
     image: wazuh/wazuh-agent:5.0.0
     restart: always
     healthcheck:
-      test: [ "CMD", "/var/ossec/bin/wazuh-control", "status" ]
+      test: [ "CMD-SHELL", "/var/ossec/bin/wazuh-control status && test -s /var/ossec/etc/client.keys" ]
       interval: 15s
       timeout: 10s
       retries: 5
       start_period: 60s
-    environment:
-      - WAZUH_ENROLLMENT_TOKEN=<TOKEN MINTED BY THE MANAGER>
-      #- WAZUH_AGENT_NAME=<WAZUH_AGENT_NAME>
+    secrets:
+      - source: agent_credentials
+        target: wazuh-credentials
+    #environment:
+    #  - WAZUH_AGENT_NAME=<WAZUH_AGENT_NAME>
     volumes:
       - wazuh_agent_etc:/var/ossec/etc
+secrets:
+  agent_credentials:
+    file: ./agent.env
 volumes:
   wazuh_agent_etc:

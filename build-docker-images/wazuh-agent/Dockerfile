@@ -165,7 +165,10 @@ COPY --from=builder /usr/local/bin/tini /usr/local/bin/tini
 COPY config/entrypoint.sh /entrypoint.sh
 COPY config/etc/ /etc/
 COPY config/permanent_data.env /
+COPY --from=shared credentials-env.sh /
 
-RUN chmod 755 /entrypoint.sh
+RUN chmod 755 /entrypoint.sh && \
+    chown root:root /credentials-env.sh && \
+    chmod 644 /credentials-env.sh
 
 ENTRYPOINT ["/usr/local/bin/tini", "--", "/entrypoint.sh"]
