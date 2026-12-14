@@ -15,7 +15,6 @@
 | [#2491](https://github.com/wazuh/wazuh-docker/pull/2491) | Add integration test module docs |
 | [#2188](https://github.com/wazuh/wazuh-docker/issues/2188) | Implement the wazuh-docker integration testing module |
 | [#2320](https://github.com/wazuh/wazuh-docker/issues/2320) | Support Revert bump functionality in wazuh-docker |
-| [#2276](https://github.com/wazuh/wazuh-docker/issues/2276) | Add `--set-as-main` flag support to repository bumper — `wazuh-docker` |
 
 ### Changed
 
@@ -53,7 +52,7 @@
 | [#2356](https://github.com/wazuh/wazuh-docker/issues/2356) | Image build process update |
 | [#2333](https://github.com/wazuh/wazuh-docker/issues/2333) | Add new path on artifact_urls file |
 | [#2341](https://github.com/wazuh/wazuh-docker/issues/2341) | Unable to generate single component in `Procedure_push_docker_images` |
-| [#2276](https://github.com/wazuh/wazuh-docker/issues/2276) | Adapt bumper workflows to change main branch |
+| [#2276](https://github.com/wazuh/wazuh-docker/issues/2276) | Adapt bumper workflows to change main branch, with `--set-as-main` flag support in the repository bumper |
 | [#2288](https://github.com/wazuh/wazuh-docker/issues/2288) | Ensure default values are used for variables and passwords |
 | [#2283](https://github.com/wazuh/wazuh-docker/issues/2283) | Docker - Ensure correct Wazuh manager certificates ownership |
 | [#2278](https://github.com/wazuh/wazuh-docker/issues/2278) | Docker - Standarize Artifact URL keys |
@@ -61,8 +60,7 @@
 | [#2218](https://github.com/wazuh/wazuh-docker/issues/2218) | URL presigned file -  Update the Wazuh Docker image creation workflow |
 | [#2264](https://github.com/wazuh/wazuh-docker/pull/2264) | Updated wazuh-docker documentation config and tooling versions to meet new standards. |
 | [#2250](https://github.com/wazuh/wazuh-docker/issues/2250) | Align cert generation steps with current cert-tool ip validation |
-| [#2229](https://github.com/wazuh/wazuh-docker/issues/2229) | Modify Healthchecks |
-| [#2229](https://github.com/wazuh/wazuh-docker/issues/2229) | Add deployment healthchecks |
+| [#2229](https://github.com/wazuh/wazuh-docker/issues/2229) | Add and modify the deployment healthchecks |
 | [#2242](https://github.com/wazuh/wazuh-docker/pull/2242) | Update artifact generation jobs to use wz-linux dedicated runner group |
 | [#2237](https://github.com/wazuh/wazuh-docker/issues/2237) | Error during Wazuh manager entrypoint |
 | [#2230](https://github.com/wazuh/wazuh-docker/issues/2230) | Adapt PR test for workflow_dispatch option |
