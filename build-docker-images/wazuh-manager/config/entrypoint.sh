@@ -1,8 +1,10 @@
 #!/bin/bash
 # Wazuh Docker Copyright (C) Wazuh Inc. (License GPLv2)
 
-# Run initialization and configuration
-bash /etc/cont-init.d/0-wazuh-init
+# Run initialization and configuration. A failure here leaves wazuh-manager.conf
+# partly configured, so stop instead of resolving credentials and starting the
+# manager on it.
+bash /etc/cont-init.d/0-wazuh-init || exit 1
 
 # Resolve credentials; the container stops if one is missing or invalid
 bash /etc/cont-init.d/1-credentials || exit 1
