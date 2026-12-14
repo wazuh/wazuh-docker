@@ -26,7 +26,7 @@ To keep the 4.x alerts available in 5.0, take the snapshot of [Historical data](
      -v single-node_wazuh_api_configuration:/var/ossec/api/configuration:ro \
      -v "$PWD/wazuh-migrate-identity.py:/wazuh-migrate-identity.py:ro" \
      -v "$PWD/wazuh-4x-bundle:/bundle" \
-     wazuh/wazuh-manager:5.0.0-rc3 /wazuh-migrate-identity.py export /bundle/identity --with-rbac
+     wazuh/wazuh-manager:4.14.9 /wazuh-migrate-identity.py export /bundle/identity --with-rbac
    ```
    `--with-rbac` carries the API users, roles and policies, and `--with-password` the enrollment password, which only 4.x agents that still have to enroll need. The bundle holds agent keys and password hashes: handle it like a credential.
 
