@@ -88,9 +88,12 @@ for entry in "${SETTINGS[@]}"; do
 
     escaped_key=$(printf '%s' "$key" | sed 's/[.[\*^$()+?{|]/\\&/g')
 
-    # Replace the line (commented or not), or append the setting if it is missing.
-    if grep -q "^[#[:space:]]*${escaped_key}:" "$DASHBOARD_CONFIG_FILE"; then
-        filter_config sed "s|^[#[:space:]]*${escaped_key}:.*|${key}: $(escape_repl "$value")|"
+    # Replace the active line, or append the setting if there is none. Commented
+    # lines are left as they are: rewriting them too would leave a file that has
+    # an example of the setting and the setting itself with the key twice, which
+    # the dashboard refuses to load (duplicated mapping key).
+    if grep -q "^[[:space:]]*${escaped_key}:" "$DASHBOARD_CONFIG_FILE"; then
+        filter_config sed "s|^[[:space:]]*${escaped_key}:.*|${key}: $(escape_repl "$value")|"
     else
         if [ -s "$DASHBOARD_CONFIG_FILE" ] && [ "$(tail -c1 "$DASHBOARD_CONFIG_FILE")" != "" ]; then
             echo >> "$DASHBOARD_CONFIG_FILE"

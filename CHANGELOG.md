@@ -101,6 +101,7 @@
 
 | Issue | Comment |
 | - | - |
+| [#2878](https://github.com/wazuh/wazuh-docker/issues/2878) | Write the dashboard settings only over the active line of `opensearch_dashboards.yml`, leaving commented copies alone, so a mounted file with a commented example of a managed setting no longer starts with the key twice (duplicated mapping key) |
 | [#2855](https://github.com/wazuh/wazuh-docker/issues/2855) | Retry the tini download up to 5 times and show the HTTP error when it fails, in the Wazuh manager and Wazuh agent images, so a transient GitHub error no longer stops the image build |
 | [#2796](https://github.com/wazuh/wazuh-docker/issues/2796) | Exit the Wazuh agent container with a non-zero code when the agent fails to start or one of its daemons stops running, for example when the manager refuses the enrollment token, instead of staying `Up` with no agent; add a healthcheck to the agent Compose file |
 | [#2792](https://github.com/wazuh/wazuh-docker/issues/2792) | Point the Wazuh indexer container to the problems reported above it when `resolve-credentials.sh --prestart` fails, passwords or certificates, instead of always to `config/credentials/indexer.env` and `credentials-conf.sh` |
