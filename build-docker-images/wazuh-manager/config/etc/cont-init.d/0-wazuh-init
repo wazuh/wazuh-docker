@@ -247,7 +247,7 @@ mount_files() {
 ##############################################################################
 
 set_custom_hostname() {
-  sed -i 's/<node_name>to_be_replaced_by_hostname<\/node_name>/<node_name>'"${HOSTNAME}"'<\/node_name>/g' ${WAZUH_MANAGER_CONF_DIR}/wazuh-manager.conf
+  sed -i 's/<node_name>to_be_replaced_by_hostname<\/node_name>/<node_name>'"${HOSTNAME//./-}"'<\/node_name>/g' ${WAZUH_MANAGER_CONF_DIR}/wazuh-manager.conf
 }
 
 ##############################################################################
@@ -344,8 +344,9 @@ if [[ "$WAZUH_NODE_TYPE" != "worker" ]]; then
     WAZUH_NODE_TYPE="master"
 fi
 
-# Default node name → HOSTNAME if not defined
-WAZUH_NODE_NAME="${WAZUH_NODE_NAME:-$HOSTNAME}"
+# Default node name → HOSTNAME if not defined, with its dots as dashes: the
+# master refuses a worker whose name has anything but letters, digits, _ and -.
+WAZUH_NODE_NAME="${WAZUH_NODE_NAME:-${HOSTNAME//./-}}"
 
 # --------------------------
 # Replace Indexer Hosts
