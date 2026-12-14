@@ -9,9 +9,8 @@
 
 | Issue | Comment |
 | - | - |
-| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Read the agent enrollment token from `wazuh-agent/agent.env`, mounted as the `wazuh-credentials` secret, instead of the Compose environment, so `docker inspect` does not show it; a 5.0 deployment creates the file on upgrade |
-| [#PR](https://github.com/wazuh/wazuh-docker/pull/PR) | Name the manager cluster nodes `wazuh-manager`, `wazuh-master` and `wazuh-worker` after their hosts; `wazuh.cluster.node` changes on upgrade unless `WAZUH_NODE_NAME` is set to the old name |
-| [#6124](https://github.com/wazuh/internal-devel-requests/issues/6124) | Bind multi-node indexer nodes to their DNS hostname |
+| [#2883](https://github.com/wazuh/wazuh-docker/pull/2883) | Harden the Docker deployment: `certificates-conf.sh --priv` makes the `config/*/certs` directories `0700 root:root`, the password tool blocks read the new password with `read`, the agent reads its enrollment token from `wazuh-agent/agent.env` as the `wazuh-credentials` secret and stays `unhealthy` until it enrolls, and the manager cluster nodes are named `wazuh-manager`, `wazuh-master` and `wazuh-worker`; `wazuh.cluster.node` changes on upgrade unless `WAZUH_NODE_NAME` keeps the old name |
+| [#2698](https://github.com/wazuh/wazuh-docker/pull/2698) | Bind multi-node indexer nodes to their DNS hostname |
 | [#2461](https://github.com/wazuh/wazuh-docker/issues/2461) | Added explicit `permissions` blocks to the 4.x workflows to restrict the `GITHUB_TOKEN` scope |
 
 ### Removed
