@@ -106,7 +106,8 @@ _manager_unhealthy() {
         | grep -qE 'not running|failed to start|refused its configuration'
 }
 
-sleep "${STARTUP_GRACE_PERIOD}"
+sleep "${STARTUP_GRACE_PERIOD}" &
+wait $!
 while kill -0 "${TAIL_PID}" 2>/dev/null; do
     # Busy is checked again after a failed status: the restart may have taken
     # the lock while status was already waiting for it.
