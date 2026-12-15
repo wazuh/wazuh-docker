@@ -55,7 +55,7 @@ The certificate is issued for that listener and nothing else: `CA:FALSE`, `keyUs
   docker compose up -d
   ```
   The new certificates are signed by the same root CA, read from the CA directory, so enrolled agents keep working. A new root CA is only created when that directory holds none, and then every agent has to be given the new `config/root-ca/certs/root-ca.pem`.
-- The files must be readable by the `wazuh-manager` group: `certificates-conf.sh --priv` leaves them `0:wazuh-manager` with mode `0640`, which is what the manager needs after it drops privileges.
+- The files must be readable by the `wazuh-manager` group: `certificates-conf.sh --priv` leaves them `0:wazuh-manager` with mode `0640`, which is what the manager needs after it drops privileges. On the host that group is the number `101`, which belongs to whatever local group has that id (`messagebus` on Ubuntu 24.04, `ssh_keys` on Rocky Linux 9). `--priv` therefore makes every `config/*/certs` directory `0700 root:root`: the containers open the files through their bind mounts, and on the host only root reaches them. Read them with `sudo`.
 
 ### Manager Server API certificate
 

@@ -81,7 +81,7 @@ flowchart TD
 | Input | Required | Default | Description |
 |---|---|---|---|
 | `pr_head_ref` | Yes | — | Branch of `wazuh-docker` to test |
-| `automation_reference` | No | `5.0.0` | Branch of `wazuh-automation` to use (`main` when the input is left empty) |
+| `automation_reference` | No | `5.0.1` | Branch of `wazuh-automation` to use (`main` when the input is left empty) |
 | `deployment_type` | Yes | — | `single-node`, `multi-node`, or `both` |
 | `version` | No | — | Override image version (e.g. `5.0.1`). If empty, reads from `VERSION.json` |
 | `stage` | No | — | Image stage suffix (e.g. `beta1`, `beta2-latest`). Required when `version` is set |
@@ -97,7 +97,7 @@ All parameters are derived automatically:
 | `deployment_matrix` | Mapped from the label name |
 | `version` / `stage` | Read from `VERSION.json` on the PR branch |
 | `registry` | Always ECR (images are always built) |
-| `automation_reference` | Base branch of the PR (e.g. `5.0.0`) |
+| `automation_reference` | Base branch of the PR (e.g. `5.0.1`) |
 
 ---
 
@@ -173,7 +173,7 @@ Runs once per entry in `deployment_matrix`. Each instance provisions its own VM.
 Provisions a dedicated AWS VM using the `deployability` allocator module:
 
 ```bash
-python3 wazuh-automation/deployability/modules/allocation/main.py \
+wazuh-allocator \
   --action create \
   --provider aws \
   --size large \
@@ -250,7 +250,7 @@ After containers are healthy, waits for steady state:
 Run on the VM once the containers are healthy, before the test module:
 
 1. **Per manager node**: prints the ownership and mode of `/etc/wazuh-manager/certs`, and the subject, validity, SAN and extended key usage of `/etc/wazuh-manager/certs/remoted.pem`; verifies it against the mounted `/etc/wazuh-manager/certs/root-ca.pem`; and fails if two manager nodes present the same fingerprint. On the node that runs the Server API (the single-node manager, the multi-node master) it also verifies `etc/certs/apid.pem` against `etc/certs/root-ca.pem` and calls `https://<node>:55000/` with that CA, by name and without `-k`.
-2. **From the host**: `openssl s_client -connect localhost:1517 -CAfile config/root-ca/certs/root-ca.pem` has to report `Verify return code: 0 (ok)`, which is the check an agent outside the Compose network performs on the published port.
+2. **From the host**: `sudo openssl s_client -connect localhost:1517 -CAfile config/root-ca/certs/root-ca.pem` has to report `Verify return code: 0 (ok)`, which is the check an agent outside the Compose network performs on the published port.
 
 #### Test execution
 
@@ -294,7 +294,7 @@ The step continues on error, so the results are reported and uploaded when a tes
 1. `docker compose down -v` on the VM (stops containers and removes volumes)
 2. Deallocate the VM:
    ```bash
-   python3 wazuh-automation/deployability/modules/allocation/main.py \
+   wazuh-allocator \
      --action delete \
      --track-output {ALLOCATOR_PATH}/track.yml
    ```

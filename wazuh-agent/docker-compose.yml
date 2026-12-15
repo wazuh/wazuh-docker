@@ -1,10 +1,10 @@
 # Wazuh App Copyright (C) Wazuh Inc. (License GPLv2)
 services:
   wazuh.agent:
-    image: wazuh/wazuh-agent:5.0.0
+    image: wazuh/wazuh-agent:5.0.1
     restart: always
     healthcheck:
-      test: [ "CMD", "/var/ossec/bin/wazuh-control", "status" ]
+      test: [ "CMD-SHELL", "/var/ossec/bin/wazuh-control status && test -s /var/ossec/etc/client.keys" ]
       interval: 15s
       timeout: 10s
       retries: 5
