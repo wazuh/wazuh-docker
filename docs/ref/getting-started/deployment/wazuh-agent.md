@@ -82,31 +82,6 @@ Follow these steps to deploy the Wazuh agent using Docker.
       - WAZUH_AGENT_NAME=my-agent
     ```
 
-    A token under `environment:` stays readable with `docker inspect` for the
-    life of the container. To keep it out of the container settings, put it in
-    a file mounted as the `wazuh-credentials` secret instead, and remove the
-    `WAZUH_ENROLLMENT_TOKEN` line from `environment:`, which takes precedence
-    over the file. From the same terminal:
-
-    ```bash
-    (umask 077; printf 'WAZUH_ENROLLMENT_TOKEN=%s\n' "${WAZUH_ENROLLMENT_TOKEN}" > ../wazuh-agent/agent.env)
-    unset WAZUH_ENROLLMENT_TOKEN
-    ```
-
-    ```yaml
-    services:
-      wazuh.agent:
-        secrets:
-          - source: agent_credentials
-            target: wazuh-credentials
-    secrets:
-      agent_credentials:
-        file: ./agent.env
-    ```
-
-    Once the agent is enrolled it does not read the token again: you can then
-    empty the file (`: > agent.env`, from `wazuh-agent/`) and keep it.
-
     The container writes `/var/ossec/etc/ossec.conf` with the following
     variables the first time it starts. `/var/ossec/etc` is persisted in the
     `wazuh_agent_etc` volume (see the note below), so on later starts the
