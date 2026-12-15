@@ -23,7 +23,7 @@ secrets:
   - source: manager_credentials
     target: wazuh-credentials
 environment:
-  - WAZUH_NODE_NAME=wazuh.manager
+  - WAZUH_NODE_NAME=wazuh-manager
   - WAZUH_NODE_TYPE=master
   - WAZUH_CLUSTER_KEY=
   - WAZUH_CLUSTER_NODES=
@@ -36,7 +36,7 @@ environment:
 - `WAZUH_INDEXER_MANAGER_PASSWORD`, `WAZUH_MANAGER_API_PASSWORD`, `WAZUH_MANAGER_WUI_PASSWORD`: the passwords of the indexer account `wazuh-manager` and of the Wazuh API accounts `wazuh` and `wazuh-internal-client`, read from `config/credentials/manager.env`, which `tools/utils/deployment/credentials-conf.sh` creates and the Compose file mounts as the `wazuh-credentials` secret. They can also be set in the environment, which takes precedence over the file. They are required on the first start and are stored then; later changes to them have no effect. See [Credentials](../credentials.md).
 - `WAZUH_CREDENTIALS_FILE`: where the credentials secret is mounted. Default: `/run/secrets/wazuh-credentials`. Set it only to mount the file somewhere else; the container then refuses to start if the file is missing.
 - `INDEXER_PASSWORD`: accepted, in the environment only, as an alias of `WAZUH_INDEXER_MANAGER_PASSWORD`. `INDEXER_USERNAME` is ignored: the manager always authenticates to the indexer as `wazuh-manager`.
-- `WAZUH_NODE_NAME`: This node's cluster name, written to `<cluster><node_name>`. Defaults to the container hostname.
+- `WAZUH_NODE_NAME`: This node's cluster name, written to `<cluster><node_name>`, and the value of `wazuh.cluster.node` in the events. Letters, digits, `_` and `-` only: the master refuses a worker with any other character (`Error 3060 - Invalid node name format`). Defaults to the container hostname with its dots replaced by dashes, so `wazuh.worker` runs as `wazuh-worker`, the name the Compose files set.
 - `WAZUH_NODE_TYPE`: Either `master` or `worker`, written to `<cluster><node_type>`. Any other value (including unset) is treated as `master`.
 - `WAZUH_CLUSTER_KEY`: The cluster authentication key shared by every master/worker node, written to `<cluster><key>`. Unset, a single manager generates its own key on its first start, and the multi-node managers share the one kept in the `wazuh-cluster-key` volume. Set it when the manager nodes cannot share that volume, for example on separate hosts. See [Manager cluster key](../security.md#manager-cluster-key).
 - `WAZUH_CLUSTER_NODES`: Space-separated list written to `<cluster><nodes>`: the address of the master node. Set it on every node, master and workers (the compose files set `wazuh.master` on both).
@@ -89,12 +89,19 @@ These variables are critical for enabling communication between the Wazuh Dashbo
 ---
 ## Wazuh Agent
 
-The Wazuh Agent container uses the following environment variables to dynamically update the `ossec.conf` configuration file at runtime:
+The Wazuh Agent container uses the following environment variables to dynamically update the `ossec.conf` configuration file at runtime. `WAZUH_ENROLLMENT_TOKEN` is read from `wazuh-agent/agent.env`, which the Compose file mounts as the `wazuh-credentials` secret, so `docker inspect` does not show it; a value in the environment takes precedence over the file. The other variables can go in either place:
 
 ```yaml
+secrets:
+  - source: agent_credentials
+    target: wazuh-credentials
 environment:
-  - WAZUH_ENROLLMENT_TOKEN=<token minted by the manager>
   - WAZUH_AGENT_NAME=my-agent
+```
+
+```text
+# wazuh-agent/agent.env
+WAZUH_ENROLLMENT_TOKEN=<token minted by the manager>
 ```
 
 **Variable Descriptions:**
@@ -123,9 +130,9 @@ purpose, so a retry — within the same boot, or a later one — still has
 something to enroll with. A token this script itself cannot even decode makes
 the container exit before anything is written:
 
-```yaml
-environment:
-  - WAZUH_ENROLLMENT_TOKEN=eyJ2ZXIiOjEs...
+```text
+# wazuh-agent/agent.env
+WAZUH_ENROLLMENT_TOKEN=eyJ2ZXIiOjEs...
 ```
 
 ```text
@@ -135,7 +142,10 @@ wazuh-agentd: invalid enrollment token: malformed token.
 
 Restarting or recreating the container on the same `/var/ossec/etc` volume
 after a successful enrollment does nothing further: the token is not read again,
-and the agent keeps its `client.keys` and its trust anchor.
+and the agent keeps its `client.keys` and its trust anchor. While `client.keys`
+is still empty, every start writes `<endpoint>` from the token and stages the
+token again, unless an `ossec.conf` is mounted, so a new token takes effect
+without removing the volume.
 
 **Verifying the manager**
 

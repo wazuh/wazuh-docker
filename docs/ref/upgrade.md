@@ -16,7 +16,7 @@ These steps apply between 5.x releases. A 4.x deployment cannot be upgraded to 5
 
 2. **Update the image tags**:
    Edit your `docker-compose.yml` file and update the `image` field for all Wazuh services to the desired version.
-   If the new release also changes `docker-compose.yml`, take the new file and apply your own changes to it again, rather than only changing the tags.
+   If the new release also changes `docker-compose.yml`, take the new file and apply your own changes to it again, rather than only changing the tags. For an upgrade from 5.0 to 5.1, see [From 5.0 to 5.1](#from-50-to-51) first.
 
    ### Single-node configuration
    Update the image tag for the following services in `single-node/docker-compose.yml`:
@@ -89,3 +89,22 @@ These steps apply between 5.x releases. A 4.x deployment cannot be upgraded to 5
    ../tools/tests/check-default-credentials.sh
    ```
    Every service is `healthy` and the check passes. The accounts keep the passwords they had: see [Credentials](credentials.md).
+
+## From 5.0 to 5.1
+
+The 5.1 Compose files change two things that a 5.0 deployment has to account for when it takes them:
+
+- **Agent enrollment token.** `wazuh-agent/docker-compose.yml` mounts `wazuh-agent/agent.env` as the `wazuh-credentials` secret, and Compose refuses to start the agent without that file. Create it before `docker compose up -d`, from `wazuh-agent/`. An agent that is already enrolled does not read the token again, so the file can be empty:
+
+  ```bash
+  (umask 077; : > agent.env)
+  ```
+
+  A token that you keep under `environment:` still works and takes precedence over the file.
+
+- **Manager node names.** The manager nodes are named after their hosts: `WAZUH_NODE_NAME` is `wazuh-manager` in single-node, and `wazuh-master` and `wazuh-worker` in multi-node, instead of `manager`, `master` and `worker01`. The name is the value of `wazuh.cluster.node` in the events, so events from before and after the upgrade carry different values. To keep the old names, set `WAZUH_NODE_NAME` back to them in the Compose file you take:
+
+  ```yaml
+  environment:
+    - WAZUH_NODE_NAME=worker01
+  ```
