@@ -1,7 +1,7 @@
 # Wazuh App Copyright (C) Wazuh Inc. (License GPLv2)
 services:
   wazuh.agent:
-    image: wazuh/wazuh-agent:5.0.1
+    image: wazuh/wazuh-agent:5.1.0
     restart: always
     healthcheck:
       test: [ "CMD-SHELL", "/var/ossec/bin/wazuh-control status && test -s /var/ossec/etc/client.keys" ]
@@ -9,10 +9,15 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
-    environment:
-      - WAZUH_ENROLLMENT_TOKEN=<TOKEN MINTED BY THE MANAGER>
-      #- WAZUH_AGENT_NAME=<WAZUH_AGENT_NAME>
+    secrets:
+      - source: agent_credentials
+        target: wazuh-credentials
+    #environment:
+    #  - WAZUH_AGENT_NAME=<WAZUH_AGENT_NAME>
     volumes:
       - wazuh_agent_etc:/var/ossec/etc
+secrets:
+  agent_credentials:
+    file: ./agent.env
 volumes:
   wazuh_agent_etc:

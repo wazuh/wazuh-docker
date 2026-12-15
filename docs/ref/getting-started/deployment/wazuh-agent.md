@@ -57,15 +57,28 @@ Follow these steps to deploy the Wazuh agent using Docker.
     `POST /agents/enrollment-tokens` reference for the optional fields (`ttl`,
     `max_uses`, `prefix`, `description`).
 
-2.  **Put the token in the agent's Compose file.** Edit
-    `wazuh-agent/docker-compose.yml` and replace the whole
-    `WAZUH_ENROLLMENT_TOKEN=...` line with the line printed above, as it is,
-    without quotes. Optionally, uncomment `WAZUH_AGENT_NAME` and give the agent
-    a name:
+2.  **Put the token in `wazuh-agent/agent.env`.** The Compose file mounts that
+    file as the `wazuh-credentials` secret, so the token is not part of the
+    container settings and `docker inspect` does not show it. From the same
+    terminal:
+
+    ```bash
+    (umask 077; printf 'WAZUH_ENROLLMENT_TOKEN=%s\n' "${WAZUH_ENROLLMENT_TOKEN}" > ../wazuh-agent/agent.env)
+    unset WAZUH_ENROLLMENT_TOKEN
+    ```
+
+    The container does not start without `agent.env`. Once the agent is
+    enrolled it does not read the token again: you can then empty the file
+    (`: > ../wazuh-agent/agent.env`) and keep it. A token set under
+    `environment:` still works and takes precedence over the file, but stays
+    readable with `docker inspect` for the life of the container.
+
+    Optionally, give the agent a name that identifies it in the dashboard,
+    instead of the default derived from the container ID. Uncomment the
+    `environment:` block of `wazuh-agent/docker-compose.yml`:
 
     ```yaml
     environment:
-      - WAZUH_ENROLLMENT_TOKEN=eyJ2ZXIi...
       - WAZUH_AGENT_NAME=my-agent
     ```
 
@@ -127,9 +140,8 @@ Follow these steps to deploy the Wazuh agent using Docker.
     container exits with a non-zero code, as it does whenever an agent daemon
     stops running. While the agent is not enrolled, every start stores
     `WAZUH_ENROLLMENT_TOKEN` again, so a refused token keeps the container
-    restarting with that message. Mint a new token, put it in place of the
-    refused one and recreate the container from `wazuh-agent/`; the volume can
-    stay:
+    restarting with that message. Mint a new token, put it in `agent.env` and
+    recreate the container from `wazuh-agent/`; the volume can stay:
 
     ```bash
     docker compose up -d --force-recreate
@@ -162,7 +174,7 @@ Follow these steps to deploy the Wazuh agent using Docker.
     The endpoint always lands in `ossec.conf` complete, as `host:port/prefix`.
 
     **Note:** The port must match the `<remote><https><port>` of your Wazuh
-    manager, `1517` in the default configuration. Since 5.0.1 the agent enrolls
+    manager, `1517` in the default configuration. Since 5.1.0 the agent enrolls
     over that same HTTPS connection, so this port covers both agent
     communication and registration: there is no separate enrollment port.
 
