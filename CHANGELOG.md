@@ -20,6 +20,7 @@
 
 | Issue | Comment |
 | - | - |
+| [#2877](https://github.com/wazuh/wazuh-docker/issues/2877) | Stop the Wazuh manager container when `0-wazuh-init` fails, for example on an invalid `WAZUH_INDEXER_HOSTS`, instead of resolving credentials and starting the manager on a partly configured `wazuh-manager.conf` or on the one left by a previous start |
 | [#2884](https://github.com/wazuh/wazuh-docker/pull/2884) | Harden the Docker deployment: `certificates-conf.sh --priv` makes the `config/*/certs` directories `0700 root:root`, the password tool blocks read the new password with `read`, the agent reads `WAZUH_ENROLLMENT_TOKEN` from an optional `wazuh-credentials` secret and stays `unhealthy` until it enrolls, and `WAZUH_NODE_NAME` defaults to the hostname with its dots as dashes |
 
 ## Prior versions
