@@ -4,6 +4,10 @@
 # Variables
 source /permanent_data.env
 
+# WAZUH_ENROLLMENT_TOKEN can come from the wazuh-credentials secret instead of
+# the container environment, so docker inspect does not show it.
+. /credentials-env.sh && load_credentials || exit 1
+
 WAZUH_INSTALL_PATH=/var/ossec
 WAZUH_CONFIG_MOUNT=/wazuh-config-mount
 WAZUH_MANAGER_ENDPOINT=$WAZUH_MANAGER_ENDPOINT
@@ -365,10 +369,19 @@ set_manager_conn() {
   # A configuration with no manager placeholder left is a mounted one, already
   # carrying a manager of its own. mount_files() has copied it in by now, so
   # this is what keeps it from being rewritten.
+  #
+  # An agent that a previous start configured from a token but that is still not
+  # enrolled (the manager refused the token, which wazuh-agentd then deletes) goes
+  # through the token path again, so a refused token keeps failing visibly and a
+  # new one enrolls without removing the volume.
   if ! grep -q "CHANGE_MANAGER_ENDPOINT" "$config"; then
-    print "No manager placeholder in ossec.conf, keeping the configuration as it is."
-    set_agent_name "$config"
-    return
+    if [ -n "$WAZUH_ENROLLMENT_TOKEN" ] && [ ! -s "${WAZUH_INSTALL_PATH}/etc/client.keys" ] && [ ! -f "$WAZUH_CONFIG_MOUNT/etc/ossec.conf" ]; then
+      print "The agent is not enrolled: configuring it from WAZUH_ENROLLMENT_TOKEN again."
+    else
+      print "No manager placeholder in ossec.conf, keeping the configuration as it is."
+      set_agent_name "$config"
+      return
+    fi
   fi
 
   if [ -n "$WAZUH_ENROLLMENT_TOKEN" ] && { [ -n "$WAZUH_MANAGER_ENDPOINT" ] || [ -n "$WAZUH_MANAGER_SERVER" ]; }; then

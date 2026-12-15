@@ -26,3 +26,4 @@ multi-node/docker-compose.override.yml
 # Documentation
 docs/book/
 
+wazuh-agent/agent.env

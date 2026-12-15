@@ -110,7 +110,7 @@ docker compose exec wazuh.manager /var/wazuh-manager/bin/wazuh-manager-conf vali
 The 4.x dashboard checked only the certificate chain of the indexer (`opensearch.ssl.verificationMode: certificate`). The 5.0 dashboard also verifies the indexer hostname: `OPENSEARCH_SSL_VERIFICATION_MODE` defaults to `full`. A deployment that keeps the shipped `OPENSEARCH_HOSTS` needs no change. If you change it, check that every host it lists is in the certificate your indexer service mounts as `indexer.pem`. On the shipped single-node deployment:
 
 ```bash
-openssl x509 -in config/wazuh_indexer/certs/wazuh.indexer.pem -noout -ext subjectAltName
+sudo openssl x509 -in config/wazuh_indexer/certs/wazuh.indexer.pem -noout -ext subjectAltName
 ```
 
 On multi-node, check `config/wazuh1_indexer/certs/wazuh1.indexer.pem` to `config/wazuh3_indexer/certs/wazuh3.indexer.pem` the same way. See [Dashboard verification of the indexer](security.md#dashboard-verification-of-the-indexer) for what to do when a host is missing.

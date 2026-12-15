@@ -182,6 +182,15 @@ if $DO_COPY; then
 fi
 
 # 3. Set ownership and permissions
+# The files are 0:101 so the service account of the images reads them. The
+# directories that hold them are root's alone: a container opens each file
+# through its own bind mount, which does not cross them, while on the host they
+# keep out whatever local group has gid 101.
+lock_certs_dir() {
+  chown 0:0 "$1"
+  chmod 700 "$1"
+}
+
 if $DO_PRIV; then
   for node in "${INDEXER_NODES[@]}"; do
     dir_name=$(node_to_dir "$node")
@@ -197,6 +206,7 @@ if $DO_PRIV; then
         chmod 600 "$admin_file"
       fi
     done
+    lock_certs_dir "./config/$dir_name/certs"
   done
 
   for node in "${MANAGER_NODES[@]}"; do
@@ -204,6 +214,7 @@ if $DO_PRIV; then
     echo "Setting permissions for manager $node (0:${WAZUH_GID})"
     chown -R 0:${WAZUH_GID} "./config/$dir_name/certs"
     chmod 640 "./config/$dir_name/certs/"*
+    lock_certs_dir "./config/$dir_name/certs"
   done
 
   for node in "${DASHBOARD_NODES[@]}"; do
@@ -211,10 +222,12 @@ if $DO_PRIV; then
     echo "Setting permissions for dashboard $node (0:${WAZUH_GID})"
     chown -R 0:${WAZUH_GID} "./config/$dir_name/certs"
     chmod 640 "./config/$dir_name/certs/"*
+    lock_certs_dir "./config/$dir_name/certs"
   done
   echo "Setting permissions for root-ca certificates (0:${WAZUH_GID})"
   chown -R 0:${WAZUH_GID} "./config/root-ca/certs"
   chmod 640 "./config/root-ca/certs/"*
+  lock_certs_dir "./config/root-ca/certs"
 fi
 
 echo "Process completed."
