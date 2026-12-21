@@ -19,7 +19,7 @@ source /permanent_data.env
 
 DATA=/var/wazuh-manager/data
 
-# Paths the manager owns and refreshes by itself. Verified for 5.0.1 by comparing
+# Paths the manager owns and refreshes by itself. Verified for 5.0.0 by comparing
 # image content against a loaded deployment: these are the only ones that differ.
 RUNTIME_OWNED=(
   "${DATA}/mmdb"
