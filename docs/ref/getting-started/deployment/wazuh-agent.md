@@ -149,11 +149,7 @@ Follow these steps to deploy the Wazuh agent using Docker.
     The endpoint always lands in `ossec.conf` complete, as `host:port/prefix`.
 
     **Note:** The port must match the `<remote><https><port>` of your Wazuh
-<<<<<<< HEAD
     manager, `1517` in the default configuration. Since 5.1.0 the agent enrolls
-=======
-    manager, `1517` in the default configuration. Since 5.0.4 the agent enrolls
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
     over that same HTTPS connection, so this port covers both agent
     communication and registration: there is no separate enrollment port.
 

@@ -1,10 +1,6 @@
 # Reference Manual - Configuration
 
-<<<<<<< HEAD
 This section details how to configure your Wazuh-Docker deployment (version 5.1.0). Proper configuration is key to tailoring the Wazuh stack to your specific needs, managing data persistence, and integrating with your environment.
-=======
-This section details how to configure your Wazuh-Docker deployment (version 5.0.4). Proper configuration is key to tailoring the Wazuh stack to your specific needs, managing data persistence, and integrating with your environment.
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ## Overview of Configuration Methods
 

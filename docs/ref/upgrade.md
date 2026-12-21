@@ -24,16 +24,11 @@ These steps apply between 5.x releases. A 4.x deployment cannot be upgraded to 5
    - `wazuh.indexer`
    - `wazuh.dashboard`
 
-<<<<<<< HEAD
    Example (update to 5.1.0):
-=======
-   Example (update to 5.0.4):
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
    ```yaml
    services:
      wazuh.manager:
-<<<<<<< HEAD
        image: wazuh/wazuh-manager:5.1.0
        ...
 
@@ -43,17 +38,6 @@ These steps apply between 5.x releases. A 4.x deployment cannot be upgraded to 5
 
      wazuh.dashboard:
        image: wazuh/wazuh-dashboard:5.1.0
-=======
-       image: wazuh/wazuh-manager:5.0.4
-       ...
-
-     wazuh.indexer:
-       image: wazuh/wazuh-indexer:5.0.4
-       ...
-
-     wazuh.dashboard:
-       image: wazuh/wazuh-dashboard:5.0.4
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
        ...
    ```
 
@@ -64,16 +48,11 @@ These steps apply between 5.x releases. A 4.x deployment cannot be upgraded to 5
    - `wazuh1.indexer`, `wazuh2.indexer`, and `wazuh3.indexer`
    - `wazuh.dashboard`
 
-<<<<<<< HEAD
    Example (update to 5.1.0):
-=======
-   Example (update to 5.0.4):
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
    ```yaml
    services:
      wazuh.master:
-<<<<<<< HEAD
        image: wazuh/wazuh-manager:5.1.0
        ...
 
@@ -95,29 +74,6 @@ These steps apply between 5.x releases. A 4.x deployment cannot be upgraded to 5
 
      wazuh.dashboard:
        image: wazuh/wazuh-dashboard:5.1.0
-=======
-       image: wazuh/wazuh-manager:5.0.4
-       ...
-
-     wazuh.worker:
-       image: wazuh/wazuh-manager:5.0.4
-       ...
-
-     wazuh1.indexer:
-       image: wazuh/wazuh-indexer:5.0.4
-       ...
-
-     wazuh2.indexer:
-       image: wazuh/wazuh-indexer:5.0.4
-       ...
-
-     wazuh3.indexer:
-       image: wazuh/wazuh-indexer:5.0.4
-       ...
-
-     wazuh.dashboard:
-       image: wazuh/wazuh-dashboard:5.0.4
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
        ...
    ```
 

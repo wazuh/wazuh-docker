@@ -21,19 +21,11 @@ This deployment uses the `single-node/docker-compose.yml` file, which defines a 
 3.  Download the certificate creation script and `config.yml`:
 
     ```bash
-<<<<<<< HEAD
     curl -fsS -o wazuh-certs-tool.sh https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-certs-tool-5.1.0.sh
     curl -fsS -o config.yml https://packages.wazuh.com/production/5.x/installation-assistant/config-5.1.0.yml
     ```
 
     For a pre-release, use `https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/installation-assistant/wazuh-certs-tool-5.1.0-<STAGE>.sh` and `config-5.1.0-<STAGE>.yml` from the same path.
-=======
-    curl -fsS -o wazuh-certs-tool.sh https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-certs-tool-5.0.4.sh
-    curl -fsS -o config.yml https://packages.wazuh.com/production/5.x/installation-assistant/config-5.0.4.yml
-    ```
-
-    For a pre-release, use `https://packages-staging.xdrsiem.wazuh.info/pre-release/5.x/installation-assistant/wazuh-certs-tool-5.0.4-<STAGE>.sh` and `config-5.0.4-<STAGE>.yml` from the same path.
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 4.  Edit the config.yml file with the configuration of the Wazuh components to be deployed
 

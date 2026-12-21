@@ -6,11 +6,7 @@ on:
     inputs:
       image_tag:
         description: 'Docker image tag'
-<<<<<<< HEAD
         default: '5.1.0'
-=======
-        default: '5.0.4'
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
         required: true
       docker_reference:
         description: 'wazuh-docker reference'
@@ -18,11 +14,7 @@ on:
       wazuh_automation_reference:
         description: 'Branch or tag of the wazuh-automation repository'
         required: false
-<<<<<<< HEAD
         default: 'main'
-=======
-        default: '5.0.4'
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
       products:
         description: 'Comma-separated list of the image names to build and push'
         default: 'wazuh-manager,wazuh-dashboard,wazuh-indexer,wazuh-agent'
@@ -55,11 +47,7 @@ on:
     inputs:
       image_tag:
         description: 'Docker image tag'
-<<<<<<< HEAD
         default: '5.1.0'
-=======
-        default: '5.0.4'
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
         required: true
         type: string
       docker_reference:
@@ -69,11 +57,7 @@ on:
       wazuh_automation_reference:
         description: 'Branch or tag of the wazuh-automation repository'
         required: false
-<<<<<<< HEAD
         default: 'main'
-=======
-        default: '5.0.4'
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
         type: string
       products:
         description: 'Comma-separated list of the image names to build and push'

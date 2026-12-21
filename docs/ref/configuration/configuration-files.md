@@ -82,11 +82,7 @@
         docker compose up -d
         ```
 
-<<<<<<< HEAD
 Consult the official Wazuh documentation for version 5.1.0 for detailed information on all possible configuration parameters for each component.
-=======
-Consult the official Wazuh documentation for version 5.0.4 for detailed information on all possible configuration parameters for each component.
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ## Persistence configuration
 

@@ -6,15 +6,9 @@ The `(5.x) Build and push images` workflow (`.github/workflows/5_build_and_push_
 
 | Parameter | Description | Default | Required |
 |-----------|-------------|---------|----------|
-<<<<<<< HEAD
 | `image_tag` | Docker image version tag | `5.1.0` | Yes |
 | `docker_reference` | Branch or tag of `wazuh-docker` to build from | - | Yes |
 | `wazuh_automation_reference` | Branch or tag of `wazuh-automation` | `main` | No |
-=======
-| `image_tag` | Docker image version tag | `5.0.4` | Yes |
-| `docker_reference` | Branch or tag of `wazuh-docker` to build from | - | Yes |
-| `wazuh_automation_reference` | Branch or tag of `wazuh-automation` | `5.0.4` | No |
->>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 | `products` | Comma-separated list of the images to build and push | `wazuh-manager,wazuh-dashboard,wazuh-indexer,wazuh-agent` | No |
 | `commit_list` | JSON array with the package revision of each product (development only) | `["latest", "latest", "latest", "latest"]` | No |
 | `assistant_revision` | Revision of the installation assistant tools (development only) | `latest` | No |
