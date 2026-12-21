@@ -8,13 +8,22 @@
 # License (version 2) as published by the FSF - Free Software
 # Foundation.
 
+<<<<<<< HEAD
 WAZUH_IMAGE_VERSION=5.1.0
 IMAGE_TAG=5.1.0
+=======
+WAZUH_IMAGE_VERSION=5.0.4
+IMAGE_TAG=5.0.4
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 WAZUH_CURRENT_VERSION=$(curl --silent https://api.github.com/repos/wazuh/wazuh/releases/latest | grep '["]tag_name["]:' | sed -E 's/.*\"([^\"]+)\".*/\1/' | cut -c 2- | sed -e 's/\.//g')
 IMAGE_VERSION=${WAZUH_IMAGE_VERSION}
 WAZUH_REGISTRY=docker.io
 
+<<<<<<< HEAD
 WAZUH_IMAGE_VERSION="5.1.0"
+=======
+WAZUH_IMAGE_VERSION="5.0.4"
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 WAZUH_DEV_STAGE=""
 WAZUH_COMPONENTS_COMMIT_LIST=''
 IS_DEV_BUILD=""
@@ -136,9 +145,15 @@ prefetch_base_images() {
 
 build() {
 
+<<<<<<< HEAD
     # WAZUH_MINOR_VERSION: Extracts major and minor version only (e.g., 5.1.0 -> 5.0)
     WAZUH_MINOR_VERSION="${WAZUH_IMAGE_VERSION%.*}"
     # WAZUH_MAJOR_VERSION: Extracts major version only (e.g., 5.1.0 -> 5)
+=======
+    # WAZUH_MINOR_VERSION: Extracts major and minor version only (e.g., 5.0.4 -> 5.0)
+    WAZUH_MINOR_VERSION="${WAZUH_IMAGE_VERSION%.*}"
+    # WAZUH_MAJOR_VERSION: Extracts major version only (e.g., 5.0.4 -> 5)
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
     WAZUH_MAJOR_VERSION="${WAZUH_IMAGE_VERSION%%.*}"
     # WAZUH_STAGE: Extract the 'stage' (e.g., alpha0, beta1, rc3) from the local JSON metadata file.
     # Note: This is primarily used for pre-release package naming.
@@ -334,10 +349,17 @@ build() {
 
     # Generate per-component image tags.
     # The commit suffix is only appended when --dev is passed. This ensures:
+<<<<<<< HEAD
     #   dev=false, tag=5.1.0       → 5.1.0
     #   dev=false, tag=5.1.0-beta1 → 5.1.0-beta1
     #   dev=true,  tag=5.1.0       → 5.1.0-latest
     #   dev=true,  tag=5.1.0-beta1 → 5.1.0-beta1-latest
+=======
+    #   dev=false, tag=5.0.4       → 5.0.4
+    #   dev=false, tag=5.0.4-beta1 → 5.0.4-beta1
+    #   dev=true,  tag=5.0.4       → 5.0.4-latest
+    #   dev=true,  tag=5.0.4-beta1 → 5.0.4-beta1-latest
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
     make_tag() {
         local commit=$1
         if [ -n "${IS_DEV_BUILD}" ]; then

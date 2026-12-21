@@ -1,6 +1,10 @@
 # Development Guide - Introduction
 
+<<<<<<< HEAD
 Welcome to the Development Guide for Wazuh-docker version 5.1.0 This guide is intended for developers, contributors, and advanced users who wish to understand the development aspects of the Wazuh-Docker project, build custom Docker images, or contribute to its development.
+=======
+Welcome to the Development Guide for Wazuh-docker version 5.0.4 This guide is intended for developers, contributors, and advanced users who wish to understand the development aspects of the Wazuh-Docker project, build custom Docker images, or contribute to its development.
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ## Purpose of This Guide
 

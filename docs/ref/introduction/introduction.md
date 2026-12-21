@@ -1,6 +1,10 @@
 # Reference Manual - Introduction
 
+<<<<<<< HEAD
 Welcome to the Reference Manual for Wazuh-Docker, version 5.1.0. This manual provides comprehensive information about deploying, configuring, and managing your Wazuh environment using Docker.
+=======
+Welcome to the Reference Manual for Wazuh-Docker, version 5.0.4. This manual provides comprehensive information about deploying, configuring, and managing your Wazuh environment using Docker.
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ## Purpose of This Manual
 
@@ -45,4 +49,8 @@ This manual is structured to help you find information efficiently:
 -   If you need to customize your deployment, refer to the [Configuration](../configuration/configuration.md) section.
 -   For specific terms or concepts, consult the [Glossary](../glossary.md).
 
+<<<<<<< HEAD
 This manual refers to version 5.1.0 of Wazuh-Docker. Ensure you are using the documentation that corresponds to your deployed version.
+=======
+This manual refers to version 5.0.4 of Wazuh-Docker. Ensure you are using the documentation that corresponds to your deployed version.
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260

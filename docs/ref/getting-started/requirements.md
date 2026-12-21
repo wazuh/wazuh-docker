@@ -1,6 +1,10 @@
 # Reference Manual - Requirements
 
+<<<<<<< HEAD
 Before deploying Wazuh-Docker (version 5.1.0), it's essential to ensure your environment meets the necessary hardware and software requirements. Meeting these prerequisites will help ensure a stable and performant Wazuh deployment.
+=======
+Before deploying Wazuh-Docker (version 5.0.4), it's essential to ensure your environment meets the necessary hardware and software requirements. Meeting these prerequisites will help ensure a stable and performant Wazuh deployment.
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ## Host System Requirements
 

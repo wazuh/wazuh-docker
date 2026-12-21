@@ -81,9 +81,15 @@ flowchart TD
 | Input | Required | Default | Description |
 |---|---|---|---|
 | `pr_head_ref` | Yes | — | Branch of `wazuh-docker` to test |
+<<<<<<< HEAD
 | `automation_reference` | No | `main` | Branch of `wazuh-automation` to use (`main` when the input is left empty) |
 | `deployment_type` | Yes | — | `single-node`, `multi-node`, or `both` |
 | `version` | No | — | Override image version (e.g. `5.1.0`). If empty, reads from `VERSION.json` |
+=======
+| `automation_reference` | No | `5.0.4` | Branch of `wazuh-automation` to use (`main` when the input is left empty) |
+| `deployment_type` | Yes | — | `single-node`, `multi-node`, or `both` |
+| `version` | No | — | Override image version (e.g. `5.0.4`). If empty, reads from `VERSION.json` |
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 | `stage` | No | — | Image stage suffix (e.g. `beta1`, `beta2-latest`). Required when `version` is set |
 | `registry` | No | `ECR` | `ECR` (dev/built images) or `DockerHub` (released images) |
 
@@ -97,7 +103,11 @@ All parameters are derived automatically:
 | `deployment_matrix` | Mapped from the label name |
 | `version` / `stage` | Read from `VERSION.json` on the PR branch |
 | `registry` | Always ECR (images are always built) |
+<<<<<<< HEAD
 | `automation_reference` | Base branch of the PR (e.g. `main`) |
+=======
+| `automation_reference` | Base branch of the PR (e.g. `5.0.4`) |
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ---
 

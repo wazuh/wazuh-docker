@@ -1,6 +1,10 @@
 # Development Guide - Setup Environment
 
+<<<<<<< HEAD
 This section outlines the steps required to set up your local development environment for working with the Wazuh-Docker project (version 5.1.0). A proper setup is crucial for building images, running tests, and contributing effectively.
+=======
+This section outlines the steps required to set up your local development environment for working with the Wazuh-Docker project (version 5.0.4). A proper setup is crucial for building images, running tests, and contributing effectively.
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
 ## Prerequisites
 
@@ -26,12 +30,20 @@ Before you begin, ensure your system meets the following requirements:
 Follow these steps to prepare your development environment:
 
 1.  **Clone the Repository**:
+<<<<<<< HEAD
     Clone the `wazuh-docker` repository from GitHub. It's important to check out the specific branch you intend to work with, in this case, `5.1.0`.
+=======
+    Clone the `wazuh-docker` repository from GitHub. It's important to check out the specific branch you intend to work with, in this case, `5.0.4`.
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
 
     ```bash
     git clone https://github.com/wazuh/wazuh-docker.git
     cd wazuh-docker
+<<<<<<< HEAD
     git checkout v5.1.0
+=======
+    git checkout v5.0.4
+>>>>>>> 046d6792b78de15f2827b35286a0879d09bd0260
     ```
 
 2.  **Verify Docker Installation**:
