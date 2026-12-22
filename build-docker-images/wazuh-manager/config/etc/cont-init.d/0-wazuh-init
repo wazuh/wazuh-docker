@@ -150,10 +150,12 @@ resolve_wazuh_path() {
   esac
 }
 
-# $1: XML tag, $2: enclosing block
-get_conf_path() {
-  sed -n "/<$2>/,/<\/$2>/s|.*<$1>\(.*\)</$1>.*|\1|p" \
-    "${WAZUH_MANAGER_CONF_DIR}/wazuh-manager.conf" | head -n1
+# Reads the effective configuration, defaults applied, from the configuration
+# file of the CLI's own version. --skip-file-checks: a missing certificate must
+# not fail the read, since reporting it is what this check is for.
+manager_conf() {
+  "${WAZUH_INSTALL_PATH}/bin/wazuh-manager-conf" -H "${WAZUH_INSTALL_PATH}" \
+    --skip-file-checks "$@"
 }
 
 # $1: certificate path, $2: key path, $3: description, $4: wazuh-certs-tool.sh
@@ -180,24 +182,35 @@ check_server_cert_pair() {
 }
 
 check_manager_server_certs() {
-  local https_cert=$(get_conf_path certificate https)
-  local https_key=$(get_conf_path key https)
-  local authd_cert=$(get_conf_path ssl_manager_cert auth)
-  local authd_key=$(get_conf_path ssl_manager_key auth)
+  local default_cert="${WAZUH_MANAGER_CONF_DIR}/certs/remoted.pem"
+  local default_key="${WAZUH_MANAGER_CONF_DIR}/certs/remoted-key.pem"
+  local https_cert https_key authd_cert authd_key conf_error
+
+  # An invalid configuration fails every read: report it once and check the
+  # default paths. The manager does not start until the configuration is fixed.
+  if conf_error=$(manager_conf validate 2>&1)
+  then
+    https_cert=$(manager_conf get remote.https.certificate)
+    https_key=$(manager_conf get remote.https.key)
+    authd_cert=$(manager_conf get auth.ssl_manager_cert)
+    authd_key=$(manager_conf get auth.ssl_manager_key)
+  else
+    print "Warning: the manager configuration cannot be read, checking the default certificate paths: ${conf_error}"
+  fi
+
+  https_cert="${https_cert:-${default_cert}}"
+  https_key="${https_key:-${default_key}}"
+  authd_cert="${authd_cert:-${default_cert}}"
+  authd_key="${authd_key:-${default_key}}"
+
+  check_server_cert_pair "${https_cert}" "${https_key}" \
+                         "agent listener" remoted \
+                         "The agent listener and agent enrollment do not start"
 
   # authd's <ssl_manager_cert> is derived from the HTTPS listener's <certificate>
   # by the installation itself, so the two are one pair and one identity. A
   # mismatch can only come from hand-edited configuration.
-  local default_cert="${WAZUH_MANAGER_CONF_DIR}/certs/remoted.pem"
-  local default_key="${WAZUH_MANAGER_CONF_DIR}/certs/remoted-key.pem"
-
-  check_server_cert_pair "${https_cert:-${default_cert}}" \
-                         "${https_key:-${default_key}}" \
-                         "agent listener" remoted \
-                         "The agent listener and agent enrollment do not start"
-
-  if [ "${authd_cert:-${default_cert}}" != "${https_cert:-${default_cert}}" ] || \
-     [ "${authd_key:-${default_key}}" != "${https_key:-${default_key}}" ]
+  if [ "${authd_cert}" != "${https_cert}" ] || [ "${authd_key}" != "${https_key}" ]
   then
     print "Warning: authd (${authd_cert}) and the HTTPS listener (${https_cert}) use different certificates; both must present the same manager identity"
   fi
