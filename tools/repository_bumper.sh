@@ -40,7 +40,9 @@ update_version_in_files() {
     local NEW_PATCH="$(echo "${VERSION}" | cut -d '.' -f 3)"
     m_m_p_files=( $(grep_command "${OLD_MAJOR}\.${OLD_MINOR}\.${OLD_PATCH}" "${DIR}") )
     for file in "${m_m_p_files[@]}"; do
-        sed -i "s/\bv${OLD_MAJOR}\.${OLD_MINOR}\.${OLD_PATCH}\b/v${NEW_MAJOR}\.${NEW_MINOR}\.${NEW_PATCH}/g; s/\b${OLD_MAJOR}\.${OLD_MINOR}\.${OLD_PATCH}/${NEW_MAJOR}\.${NEW_MINOR}\.${NEW_PATCH}/g" "${file}"
+        # A version follows any non-digit (vX.Y.Z, wazuh-agent_X.Y.Z_amd64.deb), never a digit (1X.Y.Z).
+        # Loop until no match is left, so occurrences one character apart (X.Y.Z_X.Y.Z) are not skipped.
+        sed -i -E ":a; s/(^|[^0-9])${OLD_MAJOR}\.${OLD_MINOR}\.${OLD_PATCH}([^0-9]|$)/\1${NEW_MAJOR}.${NEW_MINOR}.${NEW_PATCH}\2/; ta" "${file}"
         if [[ $(git diff --name-only "${file}") ]]; then
             FILES_EDITED+=("${file}")
         fi
