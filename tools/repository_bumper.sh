@@ -30,6 +30,74 @@ grep_command() {
     eval grep -Rl \"${1}\" \"${2}\" --exclude-dir=".git" $FILES_EXCLUDED "${3}"
 }
 
+# Leave CHANGELOG.md with the section of the new version, or stop the bump.
+# Archived format ("## [vX.Y.Z]", then "## Prior versions"): the first section is
+# renamed to the new version and keeps its entries, except the ones already
+# published in the tag of the old version. The old version goes to "Prior versions"
+# when it is lower than the new one and origin has its tag or its branch.
+update_changelog() {
+    local CHANGELOG="${DIR}/CHANGELOG.md"
+    local REPOSITORY_URL="https://github.com/wazuh/wazuh-docker"
+    local LEGACY_LINE="^All notable changes to this project will be documented in this file.$"
+    local FIRST_SECTION REFS CONTENT PUBLISHED="" LINK="" DEPTH=()
+
+    if grep -q "${LEGACY_LINE}" "${CHANGELOG}"; then
+        if ! sed -i "/${LEGACY_LINE}/a \\\n## [${VERSION}]\\n\\n### Added\\n\\n- None\\n\\n### Changed\\n\\n- None\\n\\n### Fixed\\n\\n- None\\n\\n### Deleted\\n\\n- None" "${CHANGELOG}"; then
+            echo "Error: Failed to update CHANGELOG.md" | tee -a "${LOG_FILE}"
+            exit 1
+        fi
+        FILES_EDITED+=("${CHANGELOG}")
+        return 0
+    fi
+
+    FIRST_SECTION=$(grep -m 1 '^## ' "${CHANGELOG}" | sed -E 's/^## \[v?([0-9.]+)\][[:space:]]*$/\1/')
+    if [[ "${FIRST_SECTION}" == "${VERSION}" ]]; then
+        echo "CHANGELOG.md already starts with the section of ${VERSION}" | tee -a "${LOG_FILE}"
+        return 0
+    fi
+    if [[ "${FIRST_SECTION}" != "${OLD_VERSION}" ]] || ! grep -qE '^## Prior versions?[[:space:]]*$' "${CHANGELOG}"; then
+        echo "Error: CHANGELOG.md must start with the section of ${OLD_VERSION} and have a 'Prior versions' section." | tee -a "${LOG_FILE}"
+        exit 1
+    fi
+
+    # The workflow checks out a single commit without tags, so origin is asked.
+    if ! REFS=$(git -C "${DIR}" ls-remote origin "refs/tags/v${OLD_VERSION}" "refs/heads/${OLD_VERSION}"); then
+        echo "Error: Failed to look for the tag and the branch of ${OLD_VERSION} in origin." | tee -a "${LOG_FILE}"
+        exit 1
+    fi
+    if [[ "${REFS}" == *"refs/tags/"* ]]; then
+        # --depth only in a shallow clone: it would cut the history of a full one.
+        [[ "$(git -C "${DIR}" rev-parse --is-shallow-repository)" == "true" ]] && DEPTH=(--depth 1)
+        if ! git -C "${DIR}" fetch --quiet --no-tags "${DEPTH[@]}" origin "refs/tags/v${OLD_VERSION}" ||
+            ! PUBLISHED=$(git -C "${DIR}" show "FETCH_HEAD:CHANGELOG.md"); then
+            echo "Error: Failed to read CHANGELOG.md from the tag v${OLD_VERSION}." | tee -a "${LOG_FILE}"
+            exit 1
+        fi
+    fi
+    if [[ -n "${REFS}" ]] && ! grep -qF -- "- [v${OLD_VERSION}](" "${CHANGELOG}" &&
+        [[ "$(printf '%s\n' "${OLD_VERSION}" "${VERSION}" | sort -V | head -n 1)" == "${OLD_VERSION}" ]]; then
+        LINK="- [v${OLD_VERSION}](${REPOSITORY_URL}/blob/v${OLD_VERSION}/CHANGELOG.md)"
+    fi
+
+    if ! CONTENT=$(awk -v version="${VERSION}" -v link="${LINK}" '
+        NR == FNR { if (index($0, "| [#") == 1) published[$0]; next }
+        !renamed && /^## / { print "## [v" version "]"; renamed = 1; next }
+        !prior && /^## Prior versions?[[:space:]]*$/ {
+            print "## Prior versions\n"
+            if (link != "") print link
+            prior = 1; blank = 1; next
+        }
+        !prior && ($0 in published) { next }
+        prior && link != "" && $0 == "- []()" { next }
+        prior && blank && $0 == "" { next }
+        { blank = 0; print }
+    ' <(printf '%s\n' "${PUBLISHED}") "${CHANGELOG}") || ! printf '%s\n' "${CONTENT}" > "${CHANGELOG}"; then
+        echo "Error: Failed to update CHANGELOG.md" | tee -a "${LOG_FILE}"
+        exit 1
+    fi
+    FILES_EDITED+=("${CHANGELOG}")
+}
+
 update_version_in_files() {
 
     local OLD_MAJOR="$(echo "${OLD_VERSION}" | cut -d '.' -f 1)"
@@ -38,6 +106,8 @@ update_version_in_files() {
     local NEW_MAJOR="$(echo "${VERSION}" | cut -d '.' -f 1)"
     local NEW_MINOR="$(echo "${VERSION}" | cut -d '.' -f 2)"
     local NEW_PATCH="$(echo "${VERSION}" | cut -d '.' -f 3)"
+    # First, so a failure leaves VERSION.json as it was and the bump can be run again.
+    update_changelog
     m_m_p_files=( $(grep_command "${OLD_MAJOR}\.${OLD_MINOR}\.${OLD_PATCH}" "${DIR}") )
     for file in "${m_m_p_files[@]}"; do
         # A version follows any non-digit (vX.Y.Z, wazuh-agent_X.Y.Z_amd64.deb), never a digit (1X.Y.Z).
@@ -61,12 +131,6 @@ update_version_in_files() {
             FILES_EDITED+=("${file}")
         fi
     done
-    if ! sed -i "/^All notable changes to this project will be documented in this file.$/a \\\n## [${VERSION}]\\n\\n### Added\\n\\n- None\\n\\n### Changed\\n\\n- None\\n\\n### Fixed\\n\\n- None\\n\\n### Deleted\\n\\n- None" "${DIR}/CHANGELOG.md"; then
-        echo "Error: Failed to update CHANGELOG.md" | tee -a "${LOG_FILE}"
-    fi
-    if [[ $(git diff --name-only "${DIR}/CHANGELOG.md") ]]; then
-        FILES_EDITED+=("${DIR}/CHANGELOG.md")
-    fi
 }
 
 update_stage_in_files() {
